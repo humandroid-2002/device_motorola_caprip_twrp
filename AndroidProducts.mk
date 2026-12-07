@@ -6,10 +6,10 @@
 
 # Product Makefiles
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/twrp_bangkk.mk
+    $(LOCAL_DIR)/twrp_caprip.mk
 
 # Lunch Choices
 COMMON_LUNCH_CHOICES := \
-    twrp_bangkk-eng \
-    twrp_bangkk-user \
-    twrp_bangkk-userdebug
+    twrp_caprip-eng \
+    twrp_caprip-user \
+    twrp_caprip-userdebug

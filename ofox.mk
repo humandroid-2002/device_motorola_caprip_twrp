@@ -17,7 +17,7 @@
 OF_SCREEN_H              := 2400
 OF_STATUS_H              := 108
 OF_STATUS_INDENT_LEFT    := 64
-OF_STATUS_INDENT_RIGHT   := 64
+OF_STATUS_INDENT_RIGHT   := 24
 OF_HIDE_NOTCH            := 1
 OF_CLOCK_POS             := 1
 OF_ALLOW_DISABLE_NAVBAR  := 0

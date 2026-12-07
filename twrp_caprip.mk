@@ -12,20 +12,20 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, vendor/twrp/config/common.mk)
 
 # Device
-$(call inherit-product, device/motorola/bangkk/device.mk)
+$(call inherit-product, device/motorola/caprip/device.mk)
 
 # Shrp
-$(call inherit-product, device/motorola/bangkk/shrp.mk)
+$(call inherit-product, device/motorola/caprip/shrp.mk)
 
 # Ofox
-$(call inherit-product, device/motorola/bangkk/ofox.mk)
+$(call inherit-product, device/motorola/caprip/ofox.mk)
 
 # Pbrp
-$(call inherit-product, device/motorola/bangkk/pbrp.mk)
+$(call inherit-product, device/motorola/caprip/pbrp.mk)
 
 # Must come after all inclusions
 PRODUCT_BRAND        := motorola
-PRODUCT_DEVICE       := bangkk
+PRODUCT_DEVICE       := caprip
 PRODUCT_MANUFACTURER := motorola
-PRODUCT_MODEL        := moto g84 5G
-PRODUCT_NAME         := twrp_bangkk
+PRODUCT_MODEL        := moto g30
+PRODUCT_NAME         := twrp_caprip

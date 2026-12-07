@@ -29,6 +29,13 @@ import /init.recovery.qcom_decrypt.rc
 
 on early-init
     start set_permissive
+    # Mount firmware partition
+    mkdir /firmware
+    mkdir /firmware_mnt
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    symlink /firmware /vendor/firmware
+    symlink /firmware_mnt /vendor/firmware_mnt
 
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
@@ -39,14 +46,6 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
-    # Mount firmware partition
-    mkdir /firmware_mnt
-
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware_mnt ro
-
-    # symlink to firmware
-    symlink /firmware_mnt/image /firmware
-
 on boot
     start health-hal-2-1
     start vendor.qti.vibrator
@@ -56,23 +55,13 @@ on post-fs
     start lpdumpd
     start resize
 
-on post-fs-data
-   start mount_vendor
-
 on property:twrp.modules.loaded=true
     # Load ADSP firmware for PMIC
-    wait /sys/kernel/boot_adsp/boot
+    wait /sys/kernel/boot_adsp/boot 2
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
-    umount /firmware_mnt
+    wait /sys/class/power_supply/battery 2
 
 service set_permissive /system/bin/set_permissive.sh
-    user root
-    group root
-    oneshot
-    seclabel u:r:recovery:s0
-
-service mount_vendor /system/bin/mount_vendor.sh
     user root
     group root
     oneshot
