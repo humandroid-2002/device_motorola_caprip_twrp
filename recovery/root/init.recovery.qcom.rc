@@ -25,7 +25,10 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+import /init.recovery.qcom_decrypt.fbe.rc
 import /init.recovery.qcom_decrypt.rc
+import /init.recovery.service.rc
+import /init.recovery.usb.rc
 
 on early-init
     start set_permissive
