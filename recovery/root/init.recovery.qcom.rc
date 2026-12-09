@@ -45,6 +45,9 @@ on init
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
     setprop sys.usb.configfs 1
+    setprop sys.usb.config adb
+    setprop prepdecrypt.loglevel 2
+    setprop prepdecrypt.setpatch true
 
 on early-fs
     write /proc/sys/kernel/sched_lib_name "recovery,Updater,updater,update_engine_sideload"
