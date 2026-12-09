@@ -81,9 +81,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_SHIPPING_API_LEVEL  := 30
 PRODUCT_TARGET_VNDK_VERSION := 30
 
-# Kernel Modules
-PRODUCT_PACKAGES += \
-    caprip_modules
+# Copy for recovery prebuilt kernel modules
+PRODUCT_COPY_FILES += $(call find-copy-subdir-files,*.ko,$(LOCAL_PATH)/prebuilt/modules,$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/prebuilt_modules)
 
 # Soong
 PRODUCT_SOONG_NAMESPACES += \

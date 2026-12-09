@@ -41,10 +41,19 @@ on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
+    setprop sys.usb.configfs 1
+
+on early-fs
+    write /proc/sys/kernel/sched_lib_name "recovery,Updater,updater,update_engine_sideload"
+    write /proc/sys/kernel/sched_lib_mask_force 255
+    start runatboot
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+
+on early-boot
+    wait /tmp/.runatboot.done 15
 
 on boot
     start health-hal-2-1
@@ -62,6 +71,12 @@ on property:twrp.modules.loaded=true
     wait /sys/class/power_supply/battery 2
 
 service set_permissive /system/bin/set_permissive.sh
+    user root
+    group root
+    oneshot
+    seclabel u:r:recovery:s0
+
+service runatboot /system/bin/runatboot.sh
     user root
     group root
     oneshot
