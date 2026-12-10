@@ -35,5 +35,5 @@ FOX_ALLOW_EARLY_SETTINGS_LOAD := 1
 FOX_RESET_SETTINGS            := disabled
 OF_FORCE_PREBUILT_KERNEL      := 1
 OF_ENABLE_FRP_ADDON           := 1
-FOX_BUILD_TYPE                := Stable
+FOX_BUILD_TYPE                := Beta
 OF_MAINTAINER                 := @medusa659||YamaMoto

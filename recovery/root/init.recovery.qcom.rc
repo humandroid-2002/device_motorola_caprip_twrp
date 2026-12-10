@@ -64,6 +64,7 @@ on early-boot
 on boot
     start health-hal-2-1
     start vendor.qti.vibrator
+    start fox_ui_watchdog
 
 on post-fs
     start boot-hal-1-1
@@ -93,6 +94,14 @@ service resize /system/bin/resize.sh
     group root
     oneshot
     seclabel u:r:recovery:s0
+
+service fox_ui_watchdog /system/bin/sh /system/bin/fox_ui_watchdog.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+    task_profiles CPUSET_SP_FOREGROUND
 
 service vendor.qti.vibrator /system/bin/vendor.qti.hardware.vibrator.service
     user root
