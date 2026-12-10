@@ -17,8 +17,14 @@ on property:ro.crypto.state=encrypted && property:ro.boot.dynamic_partitions=tru
 
 # && property:hwservicemanager.ready=true is for Oreo+ build trees
 # hwservicemanager doesn't exist in older trees
+on property:hwservicemanager.ready=true
+    start qseecomd
+
 on property:crypto.ready=1 && property:hwservicemanager.ready=true
     start qseecomd
+
+on property:init.svc.qseecomd=running && property:keymaster_ver=4.1
+    start keymaster-4-1-qti
 
 on property:sys.listeners.registered=true && property:keymaster_ver=4.1
     start keymaster-4-1-qti

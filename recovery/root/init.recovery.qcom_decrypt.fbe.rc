@@ -3,6 +3,9 @@ import /init.recovery.services.qcom_decrypt.fbe.rc
 on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
     install_keyring
 
+on property:init.svc.qseecomd=running
+    start gatekeeper-1-0-qti
+
 on property:vendor.sys.listeners.registered=true
     start gatekeeper-1-0-qti
 
