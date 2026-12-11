@@ -285,28 +285,23 @@ prepare_prebuilt_modules() {
 }
 
 prepare_stock_modules() {
-    if ! mountpoint -q "$VENDOR"; then
-        log "Mounting $VENDOR..."
+    if mountpoint -q "$VENDOR"; then
+        VENDOR_MNT="$VENDOR"
+    else
+        mkdir -p /tmp/vendor
+        log "Mounting vendor to /tmp/vendor..."
         vendor_dev="$(find_vendor_device)"
-        if [ -n "$vendor_dev" ] && mount_vendor_dev_retry "$vendor_dev" "$VENDOR"; then
-            VENDOR_MNT="$VENDOR"
+        if [ -n "$vendor_dev" ] && mount_vendor_dev_retry "$vendor_dev" "/tmp/vendor"; then
+            VENDOR_MNT="/tmp/vendor"
             VENDOR_MOUNTED=1
         elif wait_for_fstab && mount_vendor_fstab_retry; then
             VENDOR_MNT="$VENDOR"
             VENDOR_MOUNTED=1
         elif [ -n "$vendor_dev" ]; then
-            mkdir -p /tmp/vendor
-            if mount_vendor_dev_retry "$vendor_dev" "/tmp/vendor"; then
-                VENDOR_MNT="/tmp/vendor"
-                VENDOR_MOUNTED=1
-            else
-                log "WARNING: cannot mount $vendor_dev"
-            fi
+            log "WARNING: cannot mount $vendor_dev"
         else
             log "WARNING: vendor partition not found"
         fi
-    else
-        VENDOR_MNT="$VENDOR"
     fi
 
     if [ -d "$VENDOR_MNT/lib/modules" ]; then

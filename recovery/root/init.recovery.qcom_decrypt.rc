@@ -23,13 +23,13 @@ on property:hwservicemanager.ready=true
 on property:crypto.ready=1 && property:hwservicemanager.ready=true
     start qseecomd
 
-on property:init.svc.qseecomd=running && property:keymaster_ver=4.1
+on property:init.svc.qseecomd=running && property:keymaster_ver=4.1 && property:firmware.ready=1
     start keymaster-4-1-qti
 
-on property:sys.listeners.registered=true && property:keymaster_ver=4.1
+on property:sys.listeners.registered=true && property:keymaster_ver=4.1 && property:firmware.ready=1
     start keymaster-4-1-qti
 
-on property:vendor.sys.listeners.registered=true && property:keymaster_ver=4.1
+on property:vendor.sys.listeners.registered=true && property:keymaster_ver=4.1 && property:firmware.ready=1
     start keymaster-4-1-qti
 
 on property:ro.crypto.type=block && property:ro.crypto.fs_crypto_blkdev=*
@@ -70,6 +70,7 @@ service keymaster-4-1-qti /system/bin/android.hardware.keymaster@4.1-service-qti
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
     disabled
     oneshot
+    stdio_to_kmsg
     seclabel u:r:recovery:s0
     task_profiles CPUSET_SP_FOREGROUND
 

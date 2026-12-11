@@ -3,10 +3,10 @@ import /init.recovery.services.qcom_decrypt.fbe.rc
 on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
     install_keyring
 
-on property:init.svc.qseecomd=running
+on property:init.svc.qseecomd=running && property:firmware.ready=1
     start gatekeeper-1-0-qti
 
-on property:vendor.sys.listeners.registered=true
+on property:vendor.sys.listeners.registered=true && property:firmware.ready=1
     start gatekeeper-1-0-qti
 
 on property:twrp.all.users.decrypted=true
@@ -31,6 +31,7 @@ service gatekeeper-1-0-qti /system/bin/android.hardware.gatekeeper@1.0-service-q
     group root
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib:/system/lib64:/system/lib:/sbin
     disabled
+    stdio_to_kmsg
     seclabel u:r:recovery:s0
     task_profiles CPUSET_SP_FOREGROUND
 

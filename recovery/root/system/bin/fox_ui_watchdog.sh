@@ -21,9 +21,11 @@ setprop crypto.ready 1
 setprop ro.crypto.state encrypted
 setprop ro.crypto.type file
 
-setprop sys.usb.config none
-sleep 1
-setprop sys.usb.config adb
+if [ "$(getprop sys.usb.state)" != "adb" ]; then
+    setprop sys.usb.config none
+    sleep 1
+    setprop sys.usb.config adb
+fi
 
 sleep 15
 cp /tmp/recovery.log /tmp/fox_ui_watchdog.recovery.log 2>/dev/null

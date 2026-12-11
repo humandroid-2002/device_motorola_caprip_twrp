@@ -32,20 +32,12 @@ import /init.recovery.usb.rc
 
 on early-init
     start set_permissive
-    # Mount firmware partition
-    mkdir /firmware
-    mkdir /firmware_mnt
-    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
-    symlink /firmware /vendor/firmware
-    symlink /firmware_mnt /vendor/firmware_mnt
 
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
     setprop sys.usb.configfs 1
-    setprop sys.usb.config adb
     setprop prepdecrypt.loglevel 2
     setprop prepdecrypt.setpatch true
 
@@ -57,6 +49,13 @@ on early-fs
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    mkdir /firmware
+    mkdir /firmware_mnt
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    symlink /firmware /vendor/firmware_mnt
+    setprop firmware.ready 1
 
 on early-boot
     wait /tmp/.runatboot.done 15
@@ -65,8 +64,11 @@ on boot
     start health-hal-2-1
     start vendor.qti.vibrator
     start fox_ui_watchdog
+    start fox_tmp_backup
 
 on post-fs
+    setprop sys.usb.config none
+    setprop sys.usb.config adb
     start boot-hal-1-1
     start lpdumpd
     start resize
@@ -96,6 +98,14 @@ service resize /system/bin/resize.sh
     seclabel u:r:recovery:s0
 
 service fox_ui_watchdog /system/bin/sh /system/bin/fox_ui_watchdog.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+    task_profiles CPUSET_SP_FOREGROUND
+
+service fox_tmp_backup /system/bin/sh /system/bin/fox_tmp_backup.sh
     user root
     group root
     disabled
