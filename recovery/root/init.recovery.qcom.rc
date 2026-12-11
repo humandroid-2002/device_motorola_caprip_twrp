@@ -38,6 +38,7 @@ on init
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
     setprop sys.usb.configfs 1
+    setprop sys.usb.config adb
     setprop prepdecrypt.loglevel 2
     setprop prepdecrypt.setpatch true
 
@@ -67,8 +68,6 @@ on boot
     start fox_tmp_backup
 
 on post-fs
-    setprop sys.usb.config none
-    setprop sys.usb.config adb
     start boot-hal-1-1
     start lpdumpd
     start resize
