@@ -177,13 +177,4 @@ TWRP_INCLUDE_LOGCAT            := true
 TW_HAS_EDL_MODE                := true
 TW_INCLUDE_FASTBOOTD           := true
 
-# Misc
-FIXED_HAPTICS := true
-
-ifeq ($(FIXED_HAPTICS),true)
-   TW_SUPPORT_INPUT_AIDL_HAPTICS         := true
-   TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME  := "IVibrator/default"
-   TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF := true
-else
-   TW_NO_HAPTICS := true
-endif
+TW_NO_HAPTICS := true

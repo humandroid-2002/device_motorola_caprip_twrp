@@ -38,7 +38,7 @@ on init
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
     setprop sys.usb.configfs 1
-    setprop sys.usb.config adb
+    start force_usb_peripheral
     setprop prepdecrypt.loglevel 2
     setprop prepdecrypt.setpatch true
 
@@ -63,8 +63,6 @@ on early-boot
 
 on boot
     start health-hal-2-1
-    start vendor.qti.vibrator
-    start fox_ui_watchdog
     start fox_tmp_backup
 
 on post-fs
@@ -84,6 +82,13 @@ service set_permissive /system/bin/set_permissive.sh
     oneshot
     seclabel u:r:recovery:s0
 
+service force_usb_peripheral /system/bin/sh /system/bin/force_usb_peripheral.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
 service runatboot /system/bin/runatboot.sh
     user root
     group root
@@ -96,14 +101,6 @@ service resize /system/bin/resize.sh
     oneshot
     seclabel u:r:recovery:s0
 
-service fox_ui_watchdog /system/bin/sh /system/bin/fox_ui_watchdog.sh
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:recovery:s0
-    task_profiles CPUSET_SP_FOREGROUND
-
 service fox_tmp_backup /system/bin/sh /system/bin/fox_tmp_backup.sh
     user root
     group root
@@ -111,9 +108,3 @@ service fox_tmp_backup /system/bin/sh /system/bin/fox_tmp_backup.sh
     oneshot
     seclabel u:r:recovery:s0
     task_profiles CPUSET_SP_FOREGROUND
-
-service vendor.qti.vibrator /system/bin/vendor.qti.hardware.vibrator.service
-    user root
-    group root
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
-    seclabel u:r:recovery:s0

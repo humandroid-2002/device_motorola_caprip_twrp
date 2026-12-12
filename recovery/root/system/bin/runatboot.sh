@@ -477,6 +477,7 @@ else
 fi
 
 finish_runatboot
+
 setprop twrp.modules.loaded true
 log "Kernel module loading complete ($MODULE_SOURCE)"
 

@@ -55,11 +55,9 @@ on boot && property:vendor.usb.config=*
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
-    write /sys/class/udc/${ro.boot.usbcontroller}/device/../mode peripheral
 
 on property:vendor.usb.controller=*
     setprop sys.usb.controller ${vendor.usb.controller}
-    write /sys/class/udc/${vendor.usb.controller}/device/../mode peripheral
 
 on property:sys.usb.config=adb && property:sys.usb.configfs=1
     start adbd
