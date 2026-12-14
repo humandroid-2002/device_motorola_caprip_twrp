@@ -7,9 +7,6 @@
 # Storage / Filesystem
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
-# Enable virtual A/B OTA
-$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
-
 # Installs gsi keys into ramdisk, to boot a GSI with verified boot.
 ifneq ($(wildcard $(SRC_TARGET_DIR)/product/gsi_keys.mk),)
     $(call inherit-product, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
@@ -46,7 +43,7 @@ PRODUCT_USE_DYNAMIC_PARTITIONS       := true
 # Boot Control / Fastboot
 PRODUCT_PACKAGES += \
     android.hardware.boot@1.1-impl-qti.recovery \
-    bootctrl.holi.recovery
+    bootctrl.caprip.recovery
 
 PRODUCT_PACKAGES += \
     android.hardware.fastboot@1.1-impl-mock \
@@ -81,13 +78,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_SHIPPING_API_LEVEL  := 30
 PRODUCT_TARGET_VNDK_VERSION := 30
 
-# OEM Motorola otacert (if needed)
-#PRODUCT_EXTRA_RECOVERY_KEYS += \
-#    $(LOCAL_PATH)/security/ota
-
-# Kernel Modules
-PRODUCT_PACKAGES += \
-    bangkk_modules
+# Copy for recovery prebuilt kernel modules
+PRODUCT_COPY_FILES += $(call find-copy-subdir-files,*.ko,$(LOCAL_PATH)/prebuilt/modules,$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/prebuilt_modules)
+PRODUCT_COPY_FILES += $(call find-copy-subdir-files,modules.*,$(LOCAL_PATH)/prebuilt/modules,$(TARGET_COPY_OUT_RECOVERY)/root/system/etc/prebuilt_modules)
 
 # Soong
 PRODUCT_SOONG_NAMESPACES += \

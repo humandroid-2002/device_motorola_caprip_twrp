@@ -25,46 +25,53 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+import /init.recovery.qcom_decrypt.fbe.rc
 import /init.recovery.qcom_decrypt.rc
+import /init.recovery.service.rc
+import /init.recovery.usb.rc
 
 on early-init
     start set_permissive
+    start runatboot
 
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
+    setprop sys.usb.configfs 1
+    setprop sys.usb.config adb mtp
+
+on early-fs
+    write /proc/sys/kernel/sched_lib_name "recovery,Updater,updater,update_engine_sideload"
+    write /proc/sys/kernel/sched_lib_mask_force 255
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
-
-    # Mount firmware partition
+    mkdir /firmware
     mkdir /firmware_mnt
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    symlink /firmware /vendor/firmware_mnt
+    setprop firmware.ready 1
 
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware_mnt ro
-
-    # symlink to firmware
-    symlink /firmware_mnt/image /firmware
+on early-boot
+    wait /tmp/.runatboot.done 20
 
 on boot
     start health-hal-2-1
-    start vendor.qti.vibrator
 
 on post-fs
     start boot-hal-1-1
     start lpdumpd
     start resize
 
-on post-fs-data
-   start mount_vendor
-
 on property:twrp.modules.loaded=true
     # Load ADSP firmware for PMIC
-    wait /sys/kernel/boot_adsp/boot
+    wait /sys/kernel/boot_adsp/boot 2
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
-    umount /firmware_mnt
+    wait /sys/class/power_supply/battery 2
 
 service set_permissive /system/bin/set_permissive.sh
     user root
@@ -72,7 +79,7 @@ service set_permissive /system/bin/set_permissive.sh
     oneshot
     seclabel u:r:recovery:s0
 
-service mount_vendor /system/bin/mount_vendor.sh
+service runatboot /system/bin/runatboot.sh
     user root
     group root
     oneshot
@@ -82,10 +89,4 @@ service resize /system/bin/resize.sh
     user root
     group root
     oneshot
-    seclabel u:r:recovery:s0
-
-service vendor.qti.vibrator /system/bin/vendor.qti.hardware.vibrator.service
-    user root
-    group root
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     seclabel u:r:recovery:s0

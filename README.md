@@ -1,165 +1,70 @@
-## Custom Recovery device tree for the Motorola Moto G84 5G
+# TWRP Device configuration for Motorola Moto G30
 
-The Motorola Moto G84 5G (codenamed "bangkk") is a mid-range smartphone from Motorola.
+## Device specification
 
-It was announced in August 2023 and released in September 2023.
+Basic   | Spec Sheet
+-------:|:------------------------
+CPU     | Octa-core (4x2.0 GHz Kryo 260 Gold & 4x1.8 GHz Kryo 260 Silver)
+CHIPSET | Qualcomm SDM662 (SM6115 "Bengal") Snapdragon 662
+GPU     | Adreno 610
+Memory  | 4GB, 6GB
+Shipped Android Version | 11.0
+Storage | 64GB, 128GB
+Battery | 5000 mAh
+Dimensions | 165.2 x 75.7 x 9.1 mm (6.50 x 2.98 x 0.36 in)
+Display | IPS LCD, 90Hz, 720 x 1600 pixels, 20:9 ratio (~269 ppi density)
+Rear Camera 1 | 64 MP, f/1.7, 26mm (wide), 1/1.97", 0.7µm, PDAF
+Rear Camera 2 | 8 MP, f/2.2, 118˚ (ultrawide), 1/4.0", 1.12µm
+Rear Camera 3 | 2 MP, f/2.4, (macro)
+Rear Camera 4 | 2 MP, f/2.4, (depth)
+Front Camera | 13 MP, f/2.2, (wide), 1/3.1", 1.12µm
 
-## Device specifications
+![Device Picture](https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g30.jpg)
 
-| Feature                        | Specification                                                     |
-| -----------------------------: | :---------------------------------------------------------------- |
-| Chipset                        | Qualcomm Snapdragon 695 5G (6 nm)                                 |
-| CPU                            | Octa-core (2x2.2 GHz Kryo 660 Gold & 6x1.7 GHz Kryo 660 Silver)   |
-| GPU                            | Adreno 619                                                        |
-| Memory                         | 8GB / 12GB RAM                                                    |
-| Shipped OS                     | Android 13                                                        |
-| Storage                        | 256GB                                                             |
-| SIM                            | Dual Nano-SIM                                                     |
-| MicroSD                        | microSDXC (shared SIM slot)                                       |
-| Battery                        | Li-Po 5000 mAh, 30W wired charging                                |
-| Dimensions                     | 160 x 74.4 x 7.6 mm                                               |
-| Display                        | 6.5 inches, 1080 x 2400, P-OLED, 120Hz                            |
-| WLAN                           | Wi-Fi 802.11 a/b/g/n/ac, dual-band                                |
-| Bluetooth                      | 5.1                                                               |
-| USB                            | USB Type-C 2.0                                                    |
-| Fingerprint                    | Under-display optical fingerprint sensor                          |
 
-## Device picture
+### Kernel Source
+This device tree uses a prebuilt lineage24.0 kernel from:
 
-<img src="https://fdn2.gsmarena.com/vv/pics/motorola/motorola-moto-g84-2.jpg" width="45%"/>
+`https://github.com/LineageOS/android_kernel_motorola_sm6225`
 
----
-
-## First-time installation
-    * All The recovery are fully tested on Stock OS 14/15 AOSP 15/16.
-    * Download the `boot.img` file from the Releases section.  
-      We currently provide unofficial builds for TWRP, SHRP, OrangeFox, and PBRP.
-    * Reboot your device to bootloader mode
-    * Run:
-          `fastboot boot boot.img`
-    * In recovery, go to Advanced Settings and select:
-          `Flash Current Recovery`
-      (REQUIRED)
-    * Reboot back to recovery (REQUIRED)
-    * Done
-
-## Updating the recovery
-    * Download the latest `boot.img` from the Releases section
-    * Connect the phone via USB and copy `boot.img` to the Download folder
-    * From custom recovery, select the image and choose:
-          `Install Recovery Ramdisk`
-    * Reboot back to recovery
-    * Done
-
-## OTA Survival / Keep Recovery After ROM Updates
-    * This device uses the A/B partition scheme.
-    * When installing OTA updates or flashing custom ROMs, the system may overwrite the
-      `boot` and `vendor_boot` partitions with the stock recovery.
-    * To preserve your custom recovery, follow these steps:
-
-    * Boot into recovery
-    * Flash your ROM or OTA `.zip`
-    * (Optional) Enable:
-          `Automatically reflash recovery after installation`
-    * DO NOT reboot to system yet
-    * If auto-reflash was not enabled:
-          Go to:
-          `Advanced -> Flash Current Recovery`
-    * Wait for the process to complete
-    * Reboot back to recovery
-          This switches the device to the newly updated active slot
-    * After rebooting back into recovery, you may flash:
-          * Magisk
-          * Custom kernels
-          * Modules / add-ons
-    * Wipe Data
-    * Reboot to system
-
----
-
-## Kernel
-
-This device tree uses a prebuilt kernel extracted from:
-
-`lineage-23.2-20260515-nightly-bangkk-signed.zip`
-
----
-
-## Working and non-working features
-
-### Device integration
-
-* [x] Recovery haptics/vibration
-* [x] Screen wake behavior
-* [x] Brightness control
-* [ ] Flashlight
-* [x] Battery status
-* [x] CPU temperature
-* [x] EDL reboot
-* [x] Flash ZIPs (Magisk, ROMs, kernels, modules, etc.)
-* [ ] ⚠️ Caution: You must use a properly made and compatible AnyKernel3.zip.  
-      A broken or incompatible AnyKernel zip can cause bootloops.  
-      This is not a recovery issue. Do not flash AnyKernel zip files if you do not know what you are doing.
-
-### Data and encryption
-
-* [x] FBE `/data` decryption without screen lock
-* [x] FBE `/data` decryption with PIN/password
-* [x] Metadata encryption support
-* [x] Format Data
-* [x] Internal Storage mount after decrypt/format
-
-### Backup and flashing
-
-* [x] Backup and restore boot-related partitions
-* [x] Clean Mount/Backup/Image partition labels
-* [x] Flash official and unofficial signed ROMs
-* [x] Flash `system.img` from Install Image
-* [x] Flash `vendor.img` from Install Image
-* [x] Flash boot, init_boot, vendor_boot, dtbo and vbmeta images
-
-### Storage and connectivity
-
-* [x] MicroSD storage
-* [x] USB-OTG storage
-* [x] MTP export
-* [x] ADB access and sideload
-* [x] exFAT and NTFS storage support
-* [x] F2FS EROFS EXT4 filesystem support
-
----
-
-## Copyright
+### How to compile
+First repo init the twrp-12.1 tree:
 
 ```
-#
-# Copyright (C) 2026 The TWRP Open Source Project
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-#  *  Copyright (C) 2026 The OrangeFox Recovery Project
-#  *
-#  * This program is free software: you can redistribute it and/or modify
-#  * it under the terms of the GNU General Public License as published by
-#  * the Free Software Foundation, either version 3 of the License, or
-#  * (at your option) any later version.
-#  *
-#  * This program is distributed in the hope that it will be useful,
-#  * but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  * GNU General Public License for more details.
-#  *
-#  * You should have received a copy of the GNU General Public License
-#  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
+mkdir ~/android/twrp-12.1
+cd ~/android/twrp-12.1
+repo init -u git://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+mkdir -p .repo/local_manifests
 ```
+
+Then add to a local manifest (if you don't have .repo/local_manifest then make that directory and make a blank file and name it something like twrp.xml):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project name="osm0sis/twrp_abtemplate" path="bootable/recovery/installer" remote="github" revision="master"/>
+  <project name="android_device_motorola_caprip" path="device/motorola/caprip" remote="TeamWin" revision="android-12.1"/>
+</manifest>
+```
+
+Now you can sync your source:
+
+```
+repo sync
+```
+
+To automatically make the TWRP installer zip, you need to import this commit in the build/make path: https://gerrit.twrp.me/c/android_build/+/5445
+
+Finally execute these:
+
+```
+. build/envsetup.sh
+export ALLOW_MISSING_DEPENDENCIES=true
+export LC_ALL=C
+lunch twrp_caprip-eng
+make adbd bootimage
+```
+credits:
+`twrp for README.md`
+`ofox for source`
+`humandroid-2002 caprip_device_tree`
