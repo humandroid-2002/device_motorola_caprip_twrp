@@ -25,10 +25,7 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-import /init.recovery.qcom_decrypt.fbe.rc
 import /init.recovery.qcom_decrypt.rc
-import /init.recovery.service.rc
-import /init.recovery.usb.rc
 
 on early-init
     start set_permissive
@@ -39,7 +36,7 @@ on init
     write /sys/class/leds/vibrator/duration 180
     write /sys/class/leds/vibrator/trigger "transient"
     setprop sys.usb.configfs 1
-    setprop sys.usb.config adb mtp
+    setprop sys.usb.config adb
 
 on early-fs
     write /proc/sys/kernel/sched_lib_name "recovery,Updater,updater,update_engine_sideload"
