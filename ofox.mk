@@ -37,3 +37,9 @@ OF_FORCE_PREBUILT_KERNEL      := 1
 OF_ENABLE_FRP_ADDON           := 1
 FOX_BUILD_TYPE                := Beta
 OF_MAINTAINER                 := @medusa659||YamaMoto
+
+# Data / Metadata
+OF_ENABLE_ALL_PARTITION_TOOLS := 1
+OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
+OF_FORCE_CASEFOLDING := 1
+OF_USE_DMCTL := 1
