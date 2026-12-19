@@ -13,8 +13,8 @@
 #	GNU General Public License for more details.
 #
 
-SHRP_DEVICE_CODE            := bangkk
-SHRP_PATH                   := device/bangkk/$(SHRP_DEVICE_CODE)
+SHRP_DEVICE_CODE            := caprip
+SHRP_PATH                   := device/motorola/caprip
 SHRP_MAINTAINER             := YamamaY
 SHRP_DEVICE_TYPE            := A/B
 SHRP_REC_TYPE               := SAR

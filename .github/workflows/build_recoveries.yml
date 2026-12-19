@@ -1,4 +1,4 @@
-name: Build Recoveries (Motorola g84 bangkk)
+name: Build Recoveries (Motorola caprip)
 
 permissions:
   contents: write
@@ -24,9 +24,9 @@ on:
         default: false
 
 env:
-  DEVICE_TREE_URL: https://github.com/humandroid-2002/device_motorola_bangkk_twrp.git
-  DEVICE_PATH: device/motorola/bangkk
-  DEVICE_NAME: bangkk
+  DEVICE_TREE_URL: https://github.com/humandroid-2002/device_motorola_caprip_twrp.git
+  DEVICE_PATH: device/motorola/caprip
+  DEVICE_NAME: caprip
 
   TWRP_MANIFEST: https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git
   PBRP_MANIFEST: https://github.com/PitchBlackRecoveryProject/manifest_pb.git
@@ -60,10 +60,10 @@ jobs:
             -F chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
             -F message_thread_id="${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}" \
             -F text="
-            🚀 Build started for Motorola bangkk!
+            🚀 Build started for Motorola caprip!
             📦 *Repository:* [${{ github.repository }}](https://github.com/${{ github.repository }})
             🗂️ *Products:* ${{ github.event.inputs.products }}
-            🎯 *Device:* bangkk
+            🎯 *Device:* caprip
             ✏️ *Commit:* [${{ github.sha }}](https://github.com/${{ github.repository }}/commit/${{ github.sha }})
             [🔗 View GitHub Run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" \
             -F parse_mode="Markdown"
@@ -80,16 +80,16 @@ jobs:
         uses: rokibhasansagar/slimhub_actions@main
 
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -133,7 +133,7 @@ jobs:
           cd $HOME/twrp-12.1
           repo sync -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
 
-      - name: Clone device tree (bangkk)
+      - name: Clone device tree (caprip)
         run: |
           cd $HOME/twrp-12.1
           git clone --depth=1 --branch 12.1 $DEVICE_TREE_URL $DEVICE_PATH
@@ -151,7 +151,7 @@ jobs:
           cd $HOME/twrp-12.1
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch twrp_bangkk-eng
+          lunch twrp_caprip-eng
           if [[ "${{ github.event.inputs.clean_build }}" == "true" ]]; then
             make clean
           fi
@@ -167,14 +167,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: /home/runner/files/TWRP-*.img
-          name: "TWRP bangkk - ${{ github.run_id }}"
-          tag_name: "twrp-bangkk-${{ github.run_id }}"
+          name: "TWRP caprip - ${{ github.run_id }}"
+          tag_name: "twrp-caprip-${{ github.run_id }}"
           body: |
-            ###📱 TWRP Recovery Build (bangkk)
+            ###📱 TWRP Recovery Build (caprip)
 
             ### ⚙️ Build Info
             - Manifest Branch: `12.1`
-            - Device: `bangkk`
+            - Device: `caprip`
             - Build Target: `bootimage`
             - Device Tree: [`12.1`](${{ env.DEVICE_TREE_URL }})
             - Build Date: ${{ github.event.head_commit.timestamp }}
@@ -203,16 +203,16 @@ jobs:
         uses: rokibhasansagar/slimhub_actions@main
 
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -256,7 +256,7 @@ jobs:
           cd $HOME/pbrp-12.1
           repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
 
-      - name: Clone device tree (bangkk)
+      - name: Clone device tree (caprip)
         run: |
           cd $HOME/pbrp-12.1
           git clone --depth=1 --branch 12.1 $DEVICE_TREE_URL $DEVICE_PATH
@@ -274,7 +274,7 @@ jobs:
           cd $HOME/pbrp-12.1
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch twrp_bangkk-eng
+          lunch twrp_caprip-eng
           if [[ "${{ github.event.inputs.clean_build }}" == "true" ]]; then
             make clean
           fi
@@ -299,14 +299,14 @@ jobs:
           files: |
             /home/runner/files/PBRP-*.img
             /home/runner/files/PBRP-*.zip
-          name: "PBRP bangkk - ${{ github.run_id }}"
-          tag_name: "pbrp-bangkk-${{ github.run_id }}"
+          name: "PBRP caprip - ${{ github.run_id }}"
+          tag_name: "pbrp-caprip-${{ github.run_id }}"
           body: |
-            ###📱 PBRP Recovery Build (bangkk)
+            ###📱 PBRP Recovery Build (caprip)
 
             ### 📋 Build Information
             - Manifest Branch: `12.1`
-            - Device: `bangkk`
+            - Device: `caprip`
             - Build Target: `bootimage`
             - Device Tree: [`12.1`](${{ env.DEVICE_TREE_URL }})
             - Build Date: ${{ github.event.head_commit.timestamp }}
@@ -320,7 +320,7 @@ jobs:
             1. ⚡ `fastboot boot boot.img`
             2. 🔧 From Recovery Go to Advance Setting and Select Flash Current Recovery (REQUIRED!!!)
             3. 🔁 Reboot to recovery (REQUIRED!!!)
-            4. ✨ Flash for addon PBRP-bangkk-4.0.zip
+            4. ✨ Flash for addon PBRP-caprip-4.0.zip
             5. ✅ Done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -337,16 +337,16 @@ jobs:
         uses: rokibhasansagar/slimhub_actions@main
 
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -390,7 +390,7 @@ jobs:
           cd $HOME/shrp-12.1
           repo sync -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
 
-      - name: Clone device tree (bangkk)
+      - name: Clone device tree (caprip)
         run: |
           cd $HOME/shrp-12.1
           git clone --depth=1 --branch 12.1 $DEVICE_TREE_URL $DEVICE_PATH
@@ -418,7 +418,9 @@ jobs:
           tar -xvf Python-2.7.18.tgz
           cd Python-2.7.18
 
-          ./configure --enable-optimizations
+          ./configure \
+            CFLAGS="-std=gnu99 -O2 -fcommon -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types" \
+            LDFLAGS=""
           make -j$(nproc)
           sudo make altinstall
 
@@ -431,7 +433,7 @@ jobs:
           cd $HOME/shrp-12.1
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch twrp_bangkk-eng
+          lunch twrp_caprip-eng
           if [[ "${{ github.event.inputs.clean_build }}" == "true" ]]; then
             make clean
           fi
@@ -456,14 +458,14 @@ jobs:
           files: |
             /home/runner/files/SHRP-*.img
             /home/runner/files/SHRP-Reborn_AddonRescue_*.zip
-          name: "SHRP bangkk - ${{ github.run_id }}"
-          tag_name: "shrp-bangkk-${{ github.run_id }}"
+          name: "SHRP caprip - ${{ github.run_id }}"
+          tag_name: "shrp-caprip-${{ github.run_id }}"
           body: |
-            ###📱 SHRP Recovery Build (bangkk)
+            ###📱 SHRP Recovery Build (caprip)
 
             ### 📋 Build Information
             - Manifest Branch: `12.1`
-            - Device: `bangkk`
+            - Device: `caprip`
             - Build Target: `bootimage`
             - Device Tree: [`12.1`](${{ env.DEVICE_TREE_URL }})
             - Build Date: ${{ github.event.head_commit.timestamp }}
@@ -488,7 +490,7 @@ jobs:
             2. 🔧 Copy `boot.img` to the Download folder inside your phone.
             3. 🔧 From custom recovery, select Flash, then select the SHRP boot.img and choose Install Recovery Ramdisk
             4. 🔁 Reboot to recovery
-            5. ✨ Flash for ADDONS SHRP-Reborn_AddonRescue_v3.2_bangkk.zip 
+            5. ✨ Flash for ADDONS SHRP-Reborn_AddonRescue_v3.2_caprip.zip 
             6. ✅ Done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -505,16 +507,16 @@ jobs:
         uses: rokibhasansagar/slimhub_actions@main
 
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java JDK 11
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '11'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
@@ -525,10 +527,11 @@ jobs:
 
       - name: Prepare build environment
         run: |
-          sudo apt update && sudo apt upgrade -y
-          DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
-              linux-modules-extra-$(uname -r) \
+          sudo apt-get update
+          DEBIAN_FRONTEND=noninteractive sudo apt-get install -yq \
               git python3 tar aria2
+          DEBIAN_FRONTEND=noninteractive sudo apt-get install -yq \
+              linux-modules-extra-$(uname -r) || true
           git clone https://gitlab.com/OrangeFox/misc/scripts
           cd scripts
           sudo bash setup/android_build_env.sh
@@ -550,7 +553,7 @@ jobs:
           cd sync
           ./orangefox_sync.sh --branch 12.1 --path ${{ steps.pwd.outputs.workspace-folder }}/fox_12.1
 
-      - name: Clone device tree (bangkk)
+      - name: Clone device tree (caprip)
         run: |
           cd ${{ steps.pwd.outputs.workspace-folder }}/fox_12.1
           git clone $DEVICE_TREE_URL -b 12.1 ./$DEVICE_PATH
@@ -566,7 +569,7 @@ jobs:
           set +e
           source build/envsetup.sh
           set -e
-          lunch twrp_bangkk-eng
+          lunch twrp_caprip-eng
           mka bootimage -j$(nproc --all)
 
       - name: Package OrangeFox boot.img
@@ -574,20 +577,28 @@ jobs:
           OUT=${{ steps.pwd.outputs.workspace-folder }}/fox_12.1/out/target/product/$DEVICE_NAME
           mkdir -p $HOME/files
           cp "$OUT/boot.img" "$HOME/files/OFOX-${DEVICE_NAME}-boot-${{ github.run_id }}.img"
+          OFOX_ZIP=$(find "$OUT" -maxdepth 1 -type f -name 'OrangeFox-R*.zip' ! -name '*_lite.zip' | head -n 1)
+          if [ -n "$OFOX_ZIP" ]; then
+            cp "$OFOX_ZIP" "$HOME/files/"
+          else
+            echo "ERROR: OrangeFox installer ZIP not found!"
+            exit 1
+          fi
 
       - name: Upload to Release (OrangeFox)
         uses: softprops/action-gh-release@v2
         with:
           files: |
             /home/runner/files/OFOX-*.img
+            /home/runner/files/OrangeFox-*.zip
           name: OrangeFox-${{ env.DEVICE_NAME }}-${{ github.run_id }}
-          tag_name: ofox-bangkk-${{ github.run_id }}
+          tag_name: ofox-caprip-${{ github.run_id }}
           body: |
-            ###📱 OFOX Recovery Build (bangkk)
+            ###📱 OFOX Recovery Build (caprip)
 
             ### 📋 Build Information
             - Manifest Branch: `12.1`
-            - Device: `bangkk`
+            - Device: `caprip`
             - Build Target: `bootimage`
             - Device Tree: [`12.1`](${{ env.DEVICE_TREE_URL }})
             - Build Date: ${{ github.event.head_commit.timestamp }}
@@ -595,12 +606,14 @@ jobs:
 
             ### 📂 Output
             - boot.img
+            - OrangeFox-R12.0-Unofficial-caprip.zip
 
             ### ⚠️ Flash Instructions
             1. ⚡ `fastboot boot boot.img`
             2. 🔧 From Recovery Go to Advance Setting and Select Flash Current Recovery (REQUIRED!!!)
             3. 🔁 Reboot to recovery (REQUIRED!!!)
-            4. ✅ Done
+            4. ✨ Or flash the OrangeFox installer ZIP from recovery
+            5. ✅ Done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -653,7 +666,7 @@ jobs:
             fi
           fi
 
-          if echo "$matrix" | grep -q "OrangeFox"; then
+          if echo "$matrix" | grep -q "OFOX"; then
             total_builds=$((total_builds + 1))
             if [ "${{ needs.build_ofox.result }}" == "success" ]; then
               success_count=$((success_count + 1))
@@ -689,7 +702,7 @@ jobs:
             -F chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
             -F message_thread_id="${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}" \
             -F text="
-            ${{ steps.results.outputs.emoji }} Build summary for Motorola bangkk
+            ${{ steps.results.outputs.emoji }} Build summary for Motorola caprip
             ✅ Success: ${{ steps.results.outputs.success_count }}
             ❌ Failed: ${{ steps.results.outputs.failed_count }}
             ⏭️ Skipped: ${{ steps.results.outputs.skipped_count }}

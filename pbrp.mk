@@ -14,5 +14,5 @@
 #
 
 PB_OFFICIAL := true
-DEVICE      := bangkk
+DEVICE      := caprip
 MAINTAINER  := yamamay
