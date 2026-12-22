@@ -32,7 +32,7 @@ export BUILD_OPTIONS=(
 export KCFLAGS="-Wno-incompatible-function-pointer-types"
 
 # This is required, audio will not work otherwise
-export TARGET_PRODUCT=bangkk
+export TARGET_PRODUCT=caprip
 
 if [ "$BUILD" = 1 ]; then
   rm -rf "${OUT}"
@@ -40,9 +40,9 @@ fi
 
 configure() {
   make "${BUILD_OPTIONS[@]}" \
-        vendor/holi-qgki_defconfig \
-        vendor/ext_config/lineage_moto-holi.config \
-        vendor/ext_config/moto-holi-bangkk.config
+        vendor/bengal-perf_defconfig \
+        vendor/ext_config/moto-bengal.config \
+        vendor/ext_config/caprip-default.config
 }
 
 build_image() {

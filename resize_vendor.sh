@@ -11,7 +11,7 @@ AWK="$TOOLS/busybox awk"
 [ -x "$TOOLS/busybox" ] || AWK="$TOOLS/toybox awk"
 
 ADD=94371840
-TARGET_DEVICE="bangkk"
+TARGET_DEVICE="caprip"
 
 LINE="============================================================"
 ERROR_LINE="############################################################"
@@ -43,7 +43,7 @@ warn() {
 
 echo
 echo "$LINE"
-echo "BANGKK UNIVERSAL VENDOR RESIZE"
+echo "CAPRIP UNIVERSAL VENDOR RESIZE"
 echo "$LINE"
 echo "Target expansion: $ADD bytes (90 MiB)"
 
@@ -143,9 +143,9 @@ do
     fi
 done
 
-[ "$DEVICE_OK" -eq 1 ] || error "Questo script è destinato a bangkk."
+[ "$DEVICE_OK" -eq 1 ] || error "Questo script è destinato a caprip."
 
-echo "Device verificato: bangkk"
+echo "Device verificato: caprip"
 
 # RECOVERY DETECTION
 
@@ -894,7 +894,7 @@ echo "$LINE"
 echo "SUCCESS"
 echo "$LINE"
 
-echo "Device             : bangkk"
+echo "Device             : caprip"
 echo "Recovery           : $RECOVERY"
 echo "ROM                : $ROM"
 echo "Active slot        : $SLOT"

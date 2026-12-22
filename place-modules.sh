@@ -10,56 +10,134 @@ if [ -z "$SRC" ] || [ -z "$DST" ] || [ -z "$PREFIX" ]; then
     exit 1
 fi
 
+MODULE_ALIASES_FILE="${MODULE_ALIASES_FILE:-module-aliases.txt}"
+
+if [ ! -f "$MODULE_ALIASES_FILE" ]; then
+    echo "ERROR: $MODULE_ALIASES_FILE non trovato!"
+    exit 1
+fi
+
+declare -A MODULE_ALIASES=()
+while IFS=: read -r from to; do
+    [ -z "$from" ] && continue
+    case "$from" in
+        \#*) continue ;;
+    esac
+    MODULE_ALIASES["$from"]="$to"
+done < "$MODULE_ALIASES_FILE"
+
+module_target() {
+    local name="$1"
+    if [[ "$name" == *.ko ]]; then
+        printf '%s\n' "${MODULE_ALIASES[$name]:-$name}"
+    else
+        local ko_name="${name}.ko"
+        if [ -n "${MODULE_ALIASES[$ko_name]:-}" ]; then
+            printf '%s\n' "${MODULE_ALIASES[$ko_name]%.ko}"
+        else
+            printf '%s\n' "$name"
+        fi
+    fi
+}
+
 mkdir -p "$DST"
 
-# Copy .ko files
-find "$SRC" -type f -name "*.ko" -exec cp {} "$DST" \;
-
-# Copy metadata except modules.load (we regenerate)
-for f in modules.alias modules.dep modules.softdep; do
-    [ -f "$SRC/$f" ] && cp "$SRC/$f" "$DST/"
-done
+# Copy .ko files applying the LineageOS TARGET_MODULE_ALIASES mapping
+while IFS= read -r -d '' ko; do
+    base=$(basename "$ko")
+    target=$(module_target "$base")
+    cp -f "$ko" "$DST/$target"
+done < <(find "$SRC" -type f -name "*.ko" -print0)
 
 # modules.blocklist from no-load.txt
 [ -f no-load.txt ] && cp -f no-load.txt "$DST/modules.blocklist"
 
-# Rewrite modules.dep
-tmp="$DST/modules.dep.tmp"
-> "$tmp"
+# Rewrite modules.dep with prefix and aliased module names
+if [ -f "$SRC/modules.dep" ]; then
+    : > "$DST/modules.dep"
+    while IFS= read -r line; do
+        [ -z "$line" ] && continue
 
-while IFS= read -r line; do
-    mod=$(echo "$line" | cut -d: -f1)
-    deps=$(echo "$line" | cut -d: -f2-)
+        mod="${line%%:*}"
+        deps="${line#*:}"
 
-    mod_base=$(basename "$mod")
-    new="$PREFIX/$mod_base"
+        mod_base=$(basename "$mod")
+        new="$PREFIX/$(module_target "$mod_base")"
 
-    dep_out=""
-    for d in $deps; do
-        dep_out="$dep_out $PREFIX/$(basename "$d")"
-    done
+        dep_out=""
+        for d in $deps; do
+            dep_base=$(basename "$d")
+            dep_out="$dep_out $PREFIX/$(module_target "$dep_base")"
+        done
 
-    echo "$new:$dep_out" >> "$tmp"
-done < "$DST/modules.dep"
+        printf '%s:%s\n' "$new" "$dep_out" >> "$DST/modules.dep"
+    done < "$SRC/modules.dep"
+fi
 
-mv "$tmp" "$DST/modules.dep"
+# Rewrite modules.alias with aliased module names
+if [ -f "$SRC/modules.alias" ]; then
+    : > "$DST/modules.alias"
+    while IFS= read -r line; do
+        case "$line" in
+            \#*|"")
+                printf '%s\n' "$line" >> "$DST/modules.alias"
+                continue
+                ;;
+        esac
 
-# Create modules.load
+        read -r -a fields <<< "$line"
+        if [ "${#fields[@]}" -ge 3 ]; then
+            printf 'alias %s %s\n' "${fields[1]}" "$(module_target "${fields[2]}")" >> "$DST/modules.alias"
+        else
+            printf '%s\n' "$line" >> "$DST/modules.alias"
+        fi
+    done < "$SRC/modules.alias"
+fi
+
+# Rewrite modules.softdep with aliased module names
+if [ -f "$SRC/modules.softdep" ]; then
+    : > "$DST/modules.softdep"
+    while IFS= read -r line; do
+        case "$line" in
+            \#*|"")
+                printf '%s\n' "$line" >> "$DST/modules.softdep"
+                continue
+                ;;
+        esac
+
+        read -r -a fields <<< "$line"
+        out=""
+        for token in "${fields[@]}"; do
+            mapped=$(module_target "$token")
+            if [ -z "$out" ]; then
+                out="$mapped"
+            else
+                out="$out $mapped"
+            fi
+        done
+        printf '%s\n' "$out" >> "$DST/modules.softdep"
+    done < "$SRC/modules.softdep"
+fi
+
+# Create modules.load with aliased module names
 out="$DST/modules.load"
-> "$out"
+: > "$out"
 
+src_load=""
 if [ -f "$SRC/modules.load" ]; then
-    # Rewrite existing modules.load (basenames only)
-    while IFS= read -r line; do
-        base=$(basename "$line")
-        echo "$base" >> "$out"
-    done < "$SRC/modules.load"
+    src_load="$SRC/modules.load"
 elif [ -f "$SRC/modules.order" ]; then
-    # Generate from modules.order
+    src_load="$SRC/modules.order"
+fi
+
+if [ -n "$src_load" ]; then
     while IFS= read -r line; do
+        case "$line" in
+            ""|\#*) continue ;;
+        esac
         base=$(basename "$line")
-        echo "$base" >> "$out"
-    done < "$SRC/modules.order"
+        printf '%s\n' "$(module_target "$base")" >> "$out"
+    done < "$src_load"
 fi
 
 VENDOR_RAMDISK_DIR="vendor_ramdisk/lib/modules"
@@ -80,14 +158,16 @@ RECOVERY_PRESENT="$(mktemp)"
 while IFS= read -r mod; do
     [ -z "$mod" ] && continue
 
+    target=$(module_target "$mod")
+
     if [ -f "$SRC/$mod" ]; then
-        cp -f "$SRC/$mod" "$VENDOR_RAMDISK_DIR/"
-        echo "  [SRC] $mod"
-        echo "$mod" >> "$RECOVERY_PRESENT"
-    elif [ -f "$DST/$mod" ]; then
-        cp -f "$DST/$mod" "$VENDOR_RAMDISK_DIR/"
-        echo "  [DST] $mod"
-        echo "$mod" >> "$RECOVERY_PRESENT"
+        cp -f "$SRC/$mod" "$VENDOR_RAMDISK_DIR/$target"
+        echo "  [SRC] $target"
+        echo "$target" >> "$RECOVERY_PRESENT"
+    elif [ -f "$DST/$target" ]; then
+        cp -f "$DST/$target" "$VENDOR_RAMDISK_DIR/$target"
+        echo "  [DST] $target"
+        echo "$target" >> "$RECOVERY_PRESENT"
     else
         echo "  SKIP: $mod (not found .ko)"
     fi
@@ -132,7 +212,7 @@ while IFS= read -r mod; do
         dep_out=""
         for d in $deps; do
             dep_base=$(basename "$d")
-            if grep -qxF "$dep_base" "$RECOVERY_LIST"; then
+            if grep -qxF "$dep_base" "$RECOVERY_PRESENT"; then
                 dep_out="$dep_out $VR_PREFIX/$dep_base"
             fi
         done
